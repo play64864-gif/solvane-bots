@@ -1,6 +1,7 @@
 """Solvane Client bot. Windows: run_bot.bat"""
 import asyncio
 import json
+import os
 import secrets
 from pathlib import Path
 
@@ -10,7 +11,9 @@ from aiogram.filters import Command, CommandStart
 from aiogram.types import (CallbackQuery, InlineKeyboardButton as Btn,
                            InlineKeyboardMarkup, InputMediaPhoto, Message)
 
-DB = Path(__file__).with_name("data.json")
+# на FadeHost сохраняется только папка /data
+DB = (Path("/data/data.json") if os.name != "nt" and Path("/data").is_dir()
+      else Path(__file__).with_name("data.json"))
 data = {"token": None, "admin": 0, "banner": None, "file": None, "downloads": 0}
 if DB.exists():
     data.update(json.loads(DB.read_text(encoding="utf-8-sig")))
@@ -161,6 +164,7 @@ async def set_file(m: Message):
 
 
 async def main():
+    data["token"] = os.getenv("TELEGRAM_BOT_TOKEN") or data["token"]
     if not data["token"]:
         data["token"] = input("Токен от @BotFather: ").strip()
     bot = Bot(data["token"])
