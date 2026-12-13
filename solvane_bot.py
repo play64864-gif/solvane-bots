@@ -1,6 +1,7 @@
 """Solvane Client bot. Windows: run_bot.bat"""
 import asyncio
 import json
+import logging
 import os
 import secrets
 from pathlib import Path
@@ -171,9 +172,11 @@ async def main():
     await bot.get_me()  # проверка токена
     save()
     if not data["admin"]:
-        print(f"Отправь боту этот код, чтобы стать админом: {CODE}")
+        print(f"Отправь боту этот код, чтобы стать админом: {CODE}", flush=True)
+    print(f"Запущен бот @{(await bot.get_me()).username}", flush=True)
     await dp.start_polling(bot)
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     asyncio.run(main())
